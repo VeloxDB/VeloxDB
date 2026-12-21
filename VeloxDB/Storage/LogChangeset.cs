@@ -133,7 +133,8 @@ internal sealed unsafe class LogChangeset : IDisposable
 			AppendData((byte*)cp + ChangesetBufferHeader.Size, cp->size - ChangesetBufferHeader.Size);
 			ChangesetBufferHeader* next = cp->next;
 			ulong handle = cp->handle;
-			Utils.ZeroMemory((byte*)cp, cp->bufferSize);
+			// All used bytes were copied by AppendData. The buffer is now owned solely by the
+			// allocator, so clearing its unused capacity before freeing is unnecessary.
 			memoryManager.Free(handle);
 			cp = next;
 		}
